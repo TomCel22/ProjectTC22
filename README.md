@@ -1,6 +1,6 @@
 # ProjectTC22
 
-A customized fork of [ArabPixel/WebKitty](https://github.com)—a modular, lightweight WebKit-based PS4 exploit host.
+A customized fork of [ArabPixel/WebKitty](https://github.com) — a modular, lightweight WebKit-based PS4 exploit host.
 
 ## Features
 - **Firmware Auto-Detection:** Automatically detects the console type and supported firmware version.
