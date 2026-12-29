@@ -2,180 +2,98 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Barebone jailbreak Experience</title>
-  <style>
-    body {
-      box-sizing: border-box;
-      background-color: #111827;
-      color: white;
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      margin: 0;
-      overflow: hidden;
-      padding: 12px;
-    }
-
-    #console {
-      box-sizing: border-box;
-      color: white;
-      flex: 1 1 auto;
-      min-height: 0;
-      margin: 12px 0 0;
-      overflow-y: auto;
-      padding: 12px;
-      white-space: pre-wrap;
-      width: 100%;
-    }
-
-    header a {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    header a button {
-      border-radius: 12px;
-      color: white;
-      background-color: #1d4ed8;
-      border: none;
-      padding: 12px 9px;
-    }
-
-    header {
-      display: flex;
-      flex: 0 0 auto;
-      justify-content: space-between;
-      width: 100%;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+    <title>WebKitty - Caching</title>
+    <meta name="author" content="ArabPixel">
+    <link rel="stylesheet" href="./includes/css/colors/default.css">
+    <link rel="stylesheet" href="./includes/css/layouts/index.css">
+    <link rel="stylesheet" href="./includes/css/cache.css">
 </head>
 
-<body>
-  <header>
-    <a id="return-to-main" href="./"><button>Return</button></a>
-    <h2>Barebone jailbreak experience</h2>
-    <h4>WebKitty</h4>
-  </header>
-  <pre id="console"></pre>
+<body class="bg-gray-900 text-white">
+    <main class="mainContainer">
+        <section class="cache-screen">
+            <div class="cache-title">Caching WebKitty</div>
+            <div class="progress-bar-wrap">
+                <div class="progress-bar-fill" id="progressFill"></div>
+            </div>
+            <div class="cache-subtitle" id="cacheStatus">Preparing...</div>
+        </section>
+        <div class="absolute bottom-10 text-center w-full">Firmware-Based Caching System</div>
+        <div id="fwElement" style="bottom: 1rem;" class="absolute text-center w-full"></div>
+    </main>
 
-  <script src="./includes/js/HENs.js"></script>
-  <script src="./includes/js/storage.js"></script>
-  <script src="./includes/js/testMode.js"></script>
-  <script src="./includes/js/firmware.js"></script>
-  <script src="./includes/js/utilities.js"></script>
-  <script src="./includes/js/initial.js"></script>
-  <script src="./includes/js/languages/en.js"></script>
-  <script src="./includes/js/deliverPayload.js"></script>
-  <script>
-    document.getElementById('return-to-main').href = mainPage;
-  </script>
-  <script id="main-logic-loader">
-    (function () {
-      var isModern = 'noModule' in document.createElement('script');
-      var scriptPath = isModern ? './includes/js/jailbreak.js' : './includes/js/jailbreak-legacy.js';
-      document.write('<script src="' + scriptPath + '"><\/script>');
-    })();
-  </script>
-  <script>
-    function reportGlobalError(title, details) {
-      var errorConsole = document.getElementById('console');
-      if (!errorConsole) return;
+    <iframe id="cacheFrame" src="about:blank"></iframe>
 
-      if (errorConsole.textContent.trim() === '--') {
-        errorConsole.textContent = '';
-      }
+    <script src="./includes/js/storage.js"></script>
+    <script src="./includes/js/testMode.js"></script>
+    <script src="./includes/js/firmware.js"></script>
+    <script>
+        var fwVersion = getPs4FwVersion();
+        var targetPage = getCachePage(fwVersion);
 
-      var entry = document.createElement('span');
-      entry.style.color = '#f87171';
-      entry.style.whiteSpace = 'pre-wrap';
-      entry.textContent = title + '\n' + details + '\n\n';
-      errorConsole.appendChild(entry);
+        var statusEl = document.getElementById('cacheStatus');
+        var fillEl = document.getElementById('progressFill');
+        var frame = document.getElementById('cacheFrame');
 
-      var consolePanel = document.getElementById('DebugConsole');
-      if (consolePanel) consolePanel.scrollTop = consolePanel.scrollHeight;
-    }
+        // display firmware
+        document.getElementById('fwElement').textContent = 'Firmware ' + fwVersion
+        // Listen for postMessages from the iframe (iframe_cache.js)
+        window.addEventListener('message', function (event) {
+            var data = event.data;
+            if (!data || !data.type) return;
 
-    window.onerror = function (msg, url, lineno, colno, error) {
-      var stack = error && error.stack ? error.stack : 'No stack trace';
-      var details = 'URL: ' + url + '\nLine: ' + lineno + ', Col: ' + colno + '\n\n' + stack;
-      console.error('[onerror]', msg, url, lineno, colno, stack);
-      reportGlobalError('Error: ' + msg, details);
-      return true;
-    };
+            if (data.type === 'CACHE_CHECKING') {
+                statusEl.textContent = 'Checking for updates...';
 
-    // Catch unhandled promise rejections
-    window.addEventListener('unhandledrejection', function (event) {
-      var reason = event.reason;
-      var msg = reason instanceof Error
-        ? reason.message + '\n\nStack:\n' + reason.stack
-        : String(reason);
-      console.error('[unhandledrejection]', reason);
-      reportGlobalError('Unhandled Promise Rejection:', msg);
-    });
+            } else if (data.type === 'CACHE_DOWNLOADING') {
+                statusEl.textContent = 'Caching new files...';
 
-    window.entrypoint672_result = 0;
-    window.exploitsetup672_result = 0;
-    var consoleElement = document.getElementById('console');
-    var exploitChain = parseFloat(localStorage.getItem('exploitChain'));
-    var ua = navigator.userAgent;
-    var is67x = ua.indexOf(" 6.70") !== -1 || ua.indexOf(" 6.71") !== -1 || ua.indexOf(" 6.72") !== -1;
-    var fwVersion = navigator.userAgent.substring(navigator.userAgent.indexOf('5.0 (') + 19, navigator.userAgent.indexOf(') Apple')).replace("layStation 4/", "");
+            } else if (data.type === 'CACHE_PROGRESS') {
+                if (data.percent >= 0) {
+                    fillEl.style.width = data.percent + '%';
+                    statusEl.textContent = 'Caching the update... ' + data.percent + '%';
+                } else if (data.loaded && data.total) {
+                    statusEl.textContent = 'Caching the update... (' + data.loaded + ' of ' + data.total + ')';
+                } else {
+                    statusEl.textContent = 'Caching the updates...';
+                }
 
+            } else if (data.type === 'CACHE_COMPLETE') {
+                fillEl.style.width = '100%';
+                statusEl.textContent = 'Cache complete! Redirecting...';
+                setTimeout(function () {
+                    window.location.replace(mainPage);
+                }, 1000);
 
-    // Redirect if accessed directly without a payload set or bareboneJB is disabled
-    if (sessionStorage.getItem('payload_path') === null || localStorage.getItem('bareboneJB') != 'true') {
-      log("Redirecting to main page");
-      window.location.href = mainPage;
-    }
+            } else if (data.type === 'CACHE_UPDATED') {
+                fillEl.style.width = '100%';
+                statusEl.textContent = 'Updated to latest version! Redirecting...';
+                setTimeout(function () {
+                    window.location.replace(mainPage);
+                }, 1000);
 
-    // --- Check if 6.72 to load the entrypoint early
-    if (exploitChain === EXPLOIT_CHAINS.BADHOIST) {
-      loadBadHoist();
-    }
+            } else if (data.type === 'CACHE_UP_TO_DATE') {
+                fillEl.style.width = '100%';
+                statusEl.textContent = 'Already up to date! Redirecting...';
+                setTimeout(function () {
+                    window.location.replace(mainPage);
+                }, 800);
 
-    function loadBadHoist() {
-      if (is67x && localStorage.getItem('bareboneJB') == 'true' && sessionStorage.getItem('payload_path') != null) {
-        try {
-          log("\nInitializing Userland Exploit...");
-          var xhr = new XMLHttpRequest();
-          xhr.open('GET', './src/badhoist/672entrypoint.js', false); // Blocks thread until parsed
-          xhr.send('');
-          if (xhr.status === 200) {
-            eval.call(top.window, xhr.responseText);
-            sessionStorage.setItem('jailbreakNow', true);
-          }
-        } catch (e) {
-          log("Critical early sync hook failure: " + e.message, "red");
-        }
-      }
-    }
+            } else if (data.type === 'CACHE_ERROR') {
+                var reason = data.reason || 'Unknown error';
+                statusEl.textContent = 'Cache error: ' + reason;
+                setTimeout(function () {
+                    // window.location.replace(mainPage);
+                }, 3000);
+            }
+        }, false);
 
-    function log(message, color) {
-      if (!consoleElement) return;
-      var span = document.createElement('span');
-      span.textContent = message + '\n';
-      if (color) span.style.color = color;
-      consoleElement.appendChild(span);
-    }
-
-    // execute exploit chain
-    window.onload = function () {
-      user.ip = "127.0.0.1";
-      var runner = EXPLOIT_HANDLERS[exploitChain];
-      if (typeof runner === 'function') {
-        // add an exploit attempt
-        updateJbStats(1, 0);
-
-        runner();
-      } else {
-        window.location.href = mainPage;
-      }
-    };
-  </script>
-
+        // Load the firmware-based cache page into the hidden iframe
+        statusEl.textContent = 'Starting cache for firmware ' + (fwVersion || 'unknown') + '...';
+        frame.src = targetPage;
+    </script>
 </body>
 
 </html>
