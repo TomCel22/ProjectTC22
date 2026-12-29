@@ -269,13 +269,12 @@ input[type="checkbox"]:checked {
     background-size: 10px 10px !important;
 }
 
-/* Cancel broad selected-state surface styling */
+/* Highlight selected HEN flavor card */
 label:has(input:checked),
 label:has(input:checked):hover {
-    background: transparent !important;
-    background-color: transparent !important;
-    border-color: transparent !important;
-    box-shadow: none !important;
+    background-color: #1e293b !important;
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4) !important;
 }
 
 /* Radio indicators */
