@@ -15,7 +15,7 @@ window.lang = {
     "customPayloadUpload": "Upload a custom payload file",
     "aboutVersion": "Version: 2.0",
     "aboutDescription": "A feature-rich web interface for jailbreaking your PS4.",
-    "hostedOn": "Hosted on GitHub",
+    "hostedOn": "Based on WebKitty by ArabPixel.",
     "closeButton": "Close",
     "ps4FirmwareSupportedHeader": "Supported PS4 firmware",
     "bareboneJB": "Barebone Jailbreak Experience",

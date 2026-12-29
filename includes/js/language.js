@@ -1,3 +1,5 @@
+projectName = 'ProjectTC22';
+
 function loadLanguage() {
     var langRadio = document.querySelector('input[name="language"][value="' + user.currentLanguage + '"]');
     if (!langRadio) {
